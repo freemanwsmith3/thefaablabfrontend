@@ -9,7 +9,7 @@ import logo from '../../assets/svg/logo.svg';
 // Routes that exist in App.js. The previous version pointed at #anchors that
 // went nowhere, so the menu opened and did nothing.
 const LINKS = [
-  { to: '/thisyear', label: 'PREVIOUS WEEKS' },
+  { to: '/', label: 'EVERY WEEK' },
   { to: '/history', label: 'LAST SEASON' },
   { to: '/rankings', label: 'RANKINGS' },
   { to: '/about', label: 'ABOUT' },
@@ -100,7 +100,7 @@ const Closes = styled.span`
   font-weight: 500;
 `;
 
-export default function SiteHeader({ week, closesAt, narrow, menuOpen, onToggleMenu }) {
+export default function SiteHeader({ week, heading, closesAt, narrow, menuOpen, onToggleMenu }) {
   return (
     <Bar>
       <Inner>
@@ -129,7 +129,9 @@ export default function SiteHeader({ week, closesAt, narrow, menuOpen, onToggleM
       )}
       <WeekStrip>
         <WeekInner>
-          <WeekHeading>Week {week}</WeekHeading>
+          {/* `heading` lets a page that is not about one week, such as the
+              season wrap, keep this strip without claiming a week. */}
+          <WeekHeading>{heading || `Week ${week}`}</WeekHeading>
           {closesAt && <Closes>{closesAt}</Closes>}
         </WeekInner>
       </WeekStrip>

@@ -126,6 +126,20 @@ export async function fetchCurrentWeek() {
   return { season: data.season, week: data.week, legacyWeek: data.legacy_week };
 }
 
+/**
+ * Which seasons and weeks actually hold data.
+ *
+ * The season wrap asks the API rather than assuming a week range, so a
+ * backfilled or missing week changes the page without a redeploy.
+ */
+export async function fetchCoverage() {
+  const { data } = await client.get('v1/coverage');
+  return (data.seasons || []).map((s) => ({
+    season: Number(s.season),
+    weeks: (s.weeks || []).map(Number).sort((a, b) => a - b),
+  }));
+}
+
 /** Fetch and normalize a week. Returns { season, week, players }. */
 export async function fetchWeek(week, { season, signal } = {}) {
   const params = season ? { season, week } : { week };

@@ -75,7 +75,7 @@ const Empty = styled.p`
   font-size: 15px;
 `;
 
-export default function WeeklyBids({ season, week }) {
+export default function WeeklyBids({ season, week, readOnly }) {
   const [league, setLeague] = useLeague();
   const [done, recordBid] = useBids(week);
   const [players, setPlayers] = useState([]);
@@ -165,7 +165,9 @@ export default function WeeklyBids({ season, week }) {
           Week {week} fantasy football FAAB waiver wire bids
         </h1>
         <Explainer>
-          Set your league once. Bids are normalized across leagues and shown in your dollars.
+          {readOnly
+            ? `Week ${week} results. Bidding is closed for the season — set your budget to see the figures in your dollars.`
+            : 'Set your league once. Bids are normalized across leagues and shown in your dollars.'}
         </Explainer>
       </Wrap>
 
@@ -202,6 +204,7 @@ export default function WeeklyBids({ season, week }) {
                 budget={league.budget}
                 value={draft[p.id] ?? ''}
                 submittedPct={done[p.id]}
+                readOnly={readOnly}
                 onChange={(v) => setDraft((d) => ({ ...d, [p.id]: v }))}
                 onSubmit={() => submit(p, draft[p.id])}
               />
@@ -220,11 +223,15 @@ export default function WeeklyBids({ season, week }) {
         </Empty>
       )}
 
-      <BottomBar
-        doneCount={players.filter((p) => done[p.id] != null).length}
-        total={players.length}
-        onTop={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-      />
+      {/* The progress bar counts bids submitted; with none to submit it
+          would only ever read zero. */}
+      {!readOnly && (
+        <BottomBar
+          doneCount={players.filter((p) => done[p.id] != null).length}
+          total={players.length}
+          onTop={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+        />
+      )}
     </Page>
   );
 }

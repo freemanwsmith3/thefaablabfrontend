@@ -148,8 +148,10 @@ function Distribution({ player, budget }) {
   );
 }
 
-export default function PlayerCard({ player, budget, value, onChange, onSubmit, submittedPct }) {
-  const done = submittedPct != null;
+export default function PlayerCard({ player, budget, value, onChange, onSubmit, submittedPct, readOnly }) {
+  // Closed season: the bid box has nothing to collect, so every card opens
+  // on the figures that were the reward for bidding while it was running.
+  const done = readOnly || submittedPct != null;
   const pct = toPercent(value, budget);
   // Distinguished from a merely empty box so the reason can be named.
   const overBudget = value !== '' && Number(value) > budget;
@@ -213,7 +215,7 @@ export default function PlayerCard({ player, budget, value, onChange, onSubmit, 
         <div style={{ display: 'grid', gap: 14 }}>
           {!player.hasData ? (
             <div style={{ background: color.tint, border: `1px solid ${color.tintBorder}`, borderRadius: radius.control, padding: 12, fontSize: 13, fontWeight: 600, color: color.label }}>
-              You're the first bid on this player.
+              {readOnly ? 'No bids were recorded for this player.' : "You're the first bid on this player."}
             </div>
           ) : (
             <>
