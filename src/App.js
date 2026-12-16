@@ -13,6 +13,7 @@ import ThisYear from "./component/History/ThisYear"
 import TopTargetsDashboard from './pages/TopTargetsDashboard';
 import CompactTopTargetsDashboard from './pages/CompactTopTargetsDashboard'
 import WeeklyBids from './pages/WeeklyBids';
+import SeasonWrap from './pages/SeasonWrap';
 import { fetchCurrentWeek } from './api/faabApi';
 import { initGA, logPageView } from './analytics';
 import { useLocation, useParams } from 'react-router-dom'; 
@@ -36,7 +37,8 @@ function CurrentWeekBids() {
 
 function BidsForWeek() {
   const { season, wk } = useParams();
-  return <WeeklyBids season={season ? Number(season) : undefined} week={Number(wk)} />;
+  // The season is closed: a past week is a result, not a ballot.
+  return <WeeklyBids season={season ? Number(season) : undefined} week={Number(wk)} readOnly />;
 }
 
 function App() {
@@ -65,7 +67,8 @@ return (
     
     <Routes>
       {/* The redesigned bid page is the front door. */}
-      <Route exact path="/" element={<CurrentWeekBids />} />
+      {/* Season over: the landing page is the wrap, not a live week. */}
+      <Route exact path="/" element={<SeasonWrap />} />
       {/* The previous home page, kept reachable rather than deleted. */}
       <Route path="/classic" element={<Home curWk={curWk} />} />
       <Route path="/toptargets" element={<TopTargetsDashboard week={curWk} />} />  
@@ -80,7 +83,10 @@ return (
       <Route path="/about" element={<About />} />
       <Route path="/faq" element={<FAQS />} />
       {/* Redesigned weekly bid page. */}
-      <Route path="/bids" element={<CurrentWeekBids />} />
+      <Route path="/bids" element={<SeasonWrap />} />
+      {/* The live week, kept reachable while the season is closed.
+          Next season, point "/" back at this and drop the wrap. */}
+      <Route path="/live" element={<CurrentWeekBids />} />
       <Route path="/bids/:wk" element={<BidsForWeek />} />
       <Route path="/bids/:season/:wk" element={<BidsForWeek />} />
     </Routes>
